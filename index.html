@@ -134,6 +134,15 @@ body.cooking .box{width:28px;height:28px}
 .inbooks{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .inbooks .lbl3{color:var(--dim);font-size:14px}
 .archived-note{background:var(--field);border:var(--bw) dashed var(--line);border-radius:12px;padding:8px 14px;color:var(--dim);margin-bottom:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.shelf.season{border-color:var(--a2);background:linear-gradient(135deg,color-mix(in srgb,var(--a2) 18%,var(--card)),var(--card))}
+.shelf.season.on{background:var(--a2);border-color:var(--a2);color:var(--ink)}
+.importbox{background:var(--card);border:var(--bw) dashed var(--a1);border-radius:var(--radius);padding:14px;display:grid;gap:10px}
+.improw{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#bmLink{text-decoration:none;cursor:grab}
+.improw .field{flex:1;min-width:200px}
+#pasteBox{display:grid;gap:8px}
+#pasteBox[hidden]{display:none}
+#pasteTxt{border-radius:12px;min-height:180px;resize:vertical;line-height:1.5;font:inherit}
 .pickrow{display:grid;gap:6px;color:var(--dim);font-weight:500;font-size:15px}
 .pickrow .grp{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 
@@ -196,8 +205,8 @@ body.cooking .box{width:28px;height:28px}
   <header>
     <h1 onclick="go('#/')">Recipe Box</h1>
     <button class="btn" onclick="openThemes()">Themes</button>
-    <button class="btn" onclick="exportAll()">Export</button>
-    <button class="btn" onclick="document.getElementById('importFile').click()">Import</button>
+    <button class="btn" onclick="exportAll()">Back up</button>
+    <button class="btn" onclick="document.getElementById('importFile').click()">Restore</button>
     <button class="btn pink" onclick="go('#/new')">New recipe</button>
     <input type="file" id="importFile" accept=".json" hidden onchange="importAll(this)">
   </header>
@@ -208,6 +217,8 @@ body.cooking .box{width:28px;height:28px}
 <script src="themes.js"></script>
 <script src="themes-ui.js"></script>
 <script src="food.js"></script>
+<script src="seasons.js"></script>
+<script src="importer.js"></script>
 <script>
 // ---------- storage (IndexedDB) ----------
 const DB = (() => {
@@ -261,7 +272,8 @@ const isHead = line => /:\s*$/.test(line) || /^#/.test(line);
 const headText = line => line.replace(/^#+\s*/, '').replace(/:\s*$/, '');
 const servingsNum = s => { const q = parseQty(String(s || '')); return q ? (q.b != null ? (q.a + q.b) / 2 : q.a) : 0; };
 function toast(msg){ const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 1600); }
-function coverStyle(r){ return r.cover ? `style="background-image:url('${r.cover}')"` : ''; }
+const cssUrl = u => String(u).replace(/["'()\\\s]/g, c => '%' + c.charCodeAt(0).toString(16).toUpperCase().padStart(2, '0'));
+function coverStyle(r){ return r.cover ? `style="background-image:url('${cssUrl(r.cover)}')"` : ''; }
 function coverLetter(r){ return r.cover ? '' : esc((r.name || '?').trim()[0]?.toUpperCase() || '?'); }
 
 // ---------- cooking mode (screen wake lock) ----------
@@ -291,7 +303,7 @@ try { books = JSON.parse(store.get('rb-books', '[]')) || []; } catch { books = [
 const saveBooks = () => store.set('rb-books', JSON.stringify(books));
 function syncBooks(){ let changed = false; recipes.forEach(r => (r.books || []).forEach(b => { if (!books.includes(b)) { books.push(b); changed = true; } })); if (changed) saveBooks(); }
 let shelf = 'all';
-const F = { meal: null, diff: null, time: 0, has: '', without: '', sort: store.get('rb-sort', 'name'), open: false };
+const F = { meal: null, diff: null, season: null, time: 0, has: '', without: '', sort: store.get('rb-sort', 'name'), open: false };
 const stars = n => '★'.repeat(n) + '☆'.repeat(5 - n);
 const terms = s => s.toLowerCase().split(',').map(x => x.trim()).filter(Boolean);
 const calNum = r => parseFloat(r.nutrition?.calories);
@@ -301,11 +313,13 @@ function filtered(){
   let list = recipes.filter(r => shelf === 'archive' ? r.archived : !r.archived);
   if (shelf === 'fav') list = list.filter(r => r.fav);
   if (shelf.startsWith('book:')) { const b = shelf.slice(5); list = list.filter(r => (r.books || []).includes(b)); }
+  if (shelf.startsWith('season:')) { const sn = seasonById(shelf.slice(7)); if (sn) list = list.filter(r => inSeason(r, sn)); }
   list = list.filter(r => {
     const ingText = (r.ingredients || []).join(' ').toLowerCase();
     if (activeTag && !(r.tags || []).includes(activeTag)) return false;
     if (F.meal && !(r.meal || []).includes(F.meal)) return false;
     if (F.diff && r.difficulty !== F.diff) return false;
+    if (F.season && !inSeason(r, seasonById(F.season))) return false;
     if (F.time && !(total(r) > 0 && total(r) <= F.time)) return false;
     if (has.some(t => !ingText.includes(t))) return false;
     if (without.some(t => ingText.includes(t))) return false;
@@ -339,7 +353,7 @@ function renderGrid(){
   const any = recipes.some(r => shelf === 'archive' ? r.archived : !r.archived);
   g.innerHTML = shown.length ? `<div class="grid">${shown.map(cardHTML).join('')}</div>`
     : `<div class="empty">${!recipes.length ? 'No recipes yet' : shelf === 'archive' && !any ? 'Archive is empty' : 'No matches'}</div>`;
-  const n = [F.meal, F.diff, F.time, F.has.trim(), F.without.trim()].filter(Boolean).length;
+  const n = [F.meal, F.diff, F.season, F.time, F.has.trim(), F.without.trim()].filter(Boolean).length;
   const t = document.getElementById('ftog');
   if (t) t.textContent = 'Filters' + (n ? ` (${n})` : '');
   const cl = document.getElementById('fClear');
@@ -353,17 +367,19 @@ function listView(){
   const tags = [...new Set(live.flatMap(r => r.tags || []))].sort();
   const count = f => live.filter(f).length;
   const shelfBtn = (id, label, n) => `<button class="shelf ${shelf === id ? 'on' : ''}" data-shelf="${esc(id)}">${esc(label)}<span class="n">${n}</span></button>`;
-  const activeFilters = [F.meal, F.diff, F.time, F.has, F.without].filter(Boolean).length;
+  const activeFilters = [F.meal, F.diff, F.season, F.time, F.has, F.without].filter(Boolean).length;
   const curBook = shelf.startsWith('book:') ? shelf.slice(5) : null;
 
   $app.innerHTML = `
     <div class="shelves">
       ${shelfBtn('all', 'All', live.length)}
       ${shelfBtn('fav', 'Favorites', count(r => r.fav))}
+      ${activeSeasons().map(sn => shelfBtn('season:' + sn.id, sn.name, count(r => inSeason(r, sn))).replace('class="shelf', 'class="shelf season')).join('')}
       ${books.map(b => shelfBtn('book:' + b, b, count(r => (r.books || []).includes(b)))).join('')}
       <button class="shelf add" id="newBook">New cookbook</button>
       ${shelfBtn('archive', 'Archive', recipes.filter(r => r.archived).length)}
     </div>
+    ${shelf.startsWith('season:') && seasonById(shelf.slice(7)) ? `<div class="bookbar"><h2>${esc(seasonById(shelf.slice(7)).name)}</h2></div>` : ''}
     ${curBook ? `<div class="bookbar"><h2>${esc(curBook)}</h2><button class="btn small" id="renBook">Rename</button><button class="btn small danger" id="delBook">Delete cookbook</button></div>` : ''}
     <div class="toolbar">
       <input class="search" id="search" placeholder="Search" value="${esc(query)}">
@@ -375,6 +391,7 @@ function listView(){
     ${F.open ? `<div class="panel filters">
       <div class="grp"><span class="lbl3">Meal</span>${MEALS.map(m => `<button class="pill ${F.meal === m ? 'on' : ''}" data-f="meal" data-v="${m}">${cap(m)}</button>`).join('')}</div>
       <div class="grp"><span class="lbl3">Difficulty</span>${DIFFS.map(d => `<button class="pill ${F.diff === d ? 'on' : ''}" data-f="diff" data-v="${d}">${cap(d)}</button>`).join('')}</div>
+      <div class="grp"><span class="lbl3">Season</span>${SEASONS.map(sn => `<button class="pill ${F.season === sn.id ? 'on' : ''}" data-f="season" data-v="${sn.id}">${esc(sn.name)}</button>`).join('')}</div>
       <div class="grp"><span class="lbl3">Time</span>${[[15, '15 min'], [30, '30 min'], [60, '1 hr'], [120, '2 hr']].map(([v, l]) => `<button class="pill ${F.time === v ? 'on' : ''}" data-f="time" data-v="${v}">Under ${l}</button>`).join('')}</div>
       <div class="grp"><span class="lbl3">Has</span><input class="mini-in" id="fHas" placeholder="chicken, rice" value="${esc(F.has)}"></div>
       <div class="grp"><span class="lbl3">Without</span><input class="mini-in" id="fWithout" placeholder="mushrooms" value="${esc(F.without)}"></div>
@@ -390,7 +407,7 @@ function listView(){
   $('ftog').onclick = () => { F.open = !F.open; listView(); };
   if ($('fHas')) $('fHas').oninput = e => { F.has = e.target.value; renderGrid(); };
   if ($('fWithout')) $('fWithout').oninput = e => { F.without = e.target.value; renderGrid(); };
-  if ($('fClear')) $('fClear').onclick = () => { Object.assign(F, { meal: null, diff: null, time: 0, has: '', without: '' }); listView(); };
+  if ($('fClear')) $('fClear').onclick = () => { Object.assign(F, { meal: null, diff: null, season: null, time: 0, has: '', without: '' }); listView(); };
   $app.querySelectorAll('.pill[data-f]').forEach(b => b.onclick = () => {
     const k = b.dataset.f, v = k === 'time' ? +b.dataset.v : b.dataset.v;
     F[k] = F[k] === v ? (k === 'time' ? 0 : null) : v; listView();
@@ -516,8 +533,13 @@ function formView(id){
   const n = r?.nutrition || {};
   $app.innerHTML = `
     <form class="form" id="f">
+      ${r ? '' : `<div class="importbox">
+        <div class="improw"><input class="field" id="impUrl" placeholder="Paste a recipe link" autocomplete="off"><button type="button" class="btn pink" id="impBtn">Import</button><button type="button" class="btn" id="pasteTog">Paste text</button></div>
+        <div class="improw bm"><span class="meta">Drag to your bookmarks bar:</span><a class="btn small" id="bmLink" href="#">Save to Recipe Box</a></div>
+        <div id="pasteBox" hidden><textarea class="field" id="pasteTxt" placeholder="Paste the whole recipe here"></textarea><div class="improw"><button type="button" class="btn pink" id="pasteBtn">Fill in</button></div></div>
+      </div>`}
       <div class="coverpick">
-        <div class="cover" id="coverPrev" ${cover ? `style="background-image:url('${cover}')"` : ''}>${cover ? '' : '+'}</div>
+        <div class="cover" id="coverPrev" ${cover ? `style="background-image:url('${cssUrl(cover)}')"` : ''}>${cover ? '' : '+'}</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <button type="button" class="btn" onclick="document.getElementById('coverFile').click()">Choose cover</button>
           <button type="button" class="btn" id="coverClear">Remove cover</button>
@@ -533,6 +555,7 @@ function formView(id){
       <div class="pickrow">Meal type<div class="grp">${MEALS.map(m => `<button type="button" class="pill ${(r?.meal || []).includes(m) ? 'on' : ''}" data-pick="meal" data-v="${m}">${cap(m)}</button>`).join('')}</div></div>
       <div class="pickrow">Difficulty<div class="grp">${DIFFS.map(d => `<button type="button" class="pill ${r?.difficulty === d ? 'on' : ''}" data-pick="diff" data-v="${d}">${cap(d)}</button>`).join('')}</div></div>
       <div class="pickrow">Cookbooks<div class="grp" id="bookPicks">${books.map(b => `<button type="button" class="pill ${(r?.books || (shelf === 'book:' + b && !r ? [b] : [])).includes(b) ? 'on' : ''}" data-pick="book" data-v="${esc(b)}">${esc(b)}</button>`).join('')}<button type="button" class="pill" id="addBookF">New cookbook</button></div></div>
+      <div class="pickrow">Seasons<div class="grp">${SEASONS.map(sn => `<button type="button" class="pill ${(r?.seasons || []).includes(sn.id) ? 'on' : ''}" data-pick="season" data-v="${sn.id}">${esc(sn.name)}</button>`).join('')}</div></div>
       <label>Tags<input name="tags" placeholder="pasta, cozy" value="${esc((r?.tags || []).join(', '))}"></label>
       <label>Ingredients<textarea name="ingredients" placeholder="2 cups flour&#10;1 egg&#10;Sauce:&#10;1 cup milk">${esc((r?.ingredients || []).join('\n'))}</textarea></label>
       <div class="nhead"><span>Nutrition per serving</span><span class="sp"></span><button type="button" class="btn small" id="estBtn">Estimate</button></div>
@@ -549,7 +572,7 @@ function formView(id){
     </form>`;
   const f = document.getElementById('f');
   const prev = document.getElementById('coverPrev');
-  const showCover = () => { prev.style.backgroundImage = cover ? `url('${cover}')` : ''; prev.textContent = cover ? '' : '+'; };
+  const showCover = () => { prev.style.backgroundImage = cover ? `url('${cssUrl(cover)}')` : ''; prev.textContent = cover ? '' : '+'; };
   prev.onclick = () => document.getElementById('coverFile').click();
   document.getElementById('coverClear').onclick = () => { cover = ''; showCover(); };
   document.getElementById('coverFile').onchange = async e => { const file = e.target.files[0]; if (file) { cover = await shrink(file); showCover(); } };
@@ -570,6 +593,60 @@ function formView(id){
     b.classList.add('on');
   };
   const picked = k => [...f.querySelectorAll(`.pill[data-pick=${k}].on`)].map(b => b.dataset.v);
+
+  // ---- import (new recipes only) ----
+  function fillForm(d){
+    if (d.name) f.name.value = d.name;
+    if (d.prep) f.prep.value = d.prep;
+    if (d.cook) f.cook.value = d.cook;
+    if (d.servings) f.servings.value = d.servings;
+    if (d.tags?.length) f.tags.value = d.tags.join(', ');
+    if (d.ingredients?.length) f.ingredients.value = d.ingredients.join('\n');
+    if (d.steps?.length) f.steps.value = d.steps.join('\n');
+    if (d.notes) f.notes.value = d.notes;
+    if (d.cover) { cover = d.cover; showCover(); }
+    else if (d.imageUrl) {
+      cover = d.imageUrl; showCover();
+      attachCover({ imageUrl: d.imageUrl }).then(x => { if (cover === d.imageUrl && x.cover) { cover = x.cover; showCover(); } });
+    }
+    (d.meal || []).forEach(m => f.querySelector(`.pill[data-pick=meal][data-v="${m}"]`)?.classList.add('on'));
+    const hasNut = NUTRI.some(([k]) => d.nutrition?.[k]);
+    if (hasNut) NUTRI.forEach(([k]) => { f['n_' + k].value = d.nutrition[k] || ''; });
+    else if (d.ingredients?.length) document.getElementById('estBtn').click();
+  }
+  if (pendingImport) {
+    const p = pendingImport; pendingImport = null;
+    toast('Importing');
+    importFromBookmark(p).then(d => { fillForm(d); toast('Imported'); }).catch(() => toast("Couldn't read that recipe"));
+  }
+  const impBtn = document.getElementById('impBtn');
+  if (impBtn) {
+    const urlIn = document.getElementById('impUrl');
+    const go2 = async () => {
+      const url = urlIn.value.trim();
+      if (!url) return urlIn.focus();
+      impBtn.disabled = true; impBtn.textContent = 'Importing';
+      try {
+        const d = await importFromUrl(url);
+        fillForm(d);
+        toast('Imported');
+      } catch (e) {
+        toast(e.message === 'no recipe found' ? 'No recipe found on that page' : 'Couldn\'t open that link');
+        document.getElementById('pasteBox').hidden = false;
+      } finally { impBtn.disabled = false; impBtn.textContent = 'Import'; }
+    };
+    impBtn.onclick = go2;
+    const bm = document.getElementById('bmLink');
+    bm.href = bookmarkletCode(location.href.split('#')[0]);
+    bm.onclick = e => { e.preventDefault(); toast('Drag it to your bookmarks bar'); };
+    urlIn.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); go2(); } };
+    document.getElementById('pasteTog').onclick = () => { const b = document.getElementById('pasteBox'); b.hidden = !b.hidden; if (!b.hidden) document.getElementById('pasteTxt').focus(); };
+    document.getElementById('pasteBtn').onclick = () => {
+      const d = recipeFromText(document.getElementById('pasteTxt').value);
+      if (!d.ingredients.length && !d.steps.length) return toast('Couldn\'t find ingredients or steps');
+      fillForm(d); toast('Filled in');
+    };
+  }
   document.getElementById('estBtn').onclick = () => {
     const lines = f.ingredients.value.split('\n').map(s => s.trim()).filter(Boolean);
     const sv = servingsNum(f.servings.value);
@@ -596,7 +673,7 @@ function formView(id){
       tags: fd.get('tags').split(',').map(s => s.trim().toLowerCase()).filter(Boolean),
       nutrition: Object.fromEntries(NUTRI.map(([k]) => [k, fd.get('n_' + k).trim()])),
       ingredients: newIng, steps: newSteps, notes: fd.get('notes').trim(),
-      meal: picked('meal'), difficulty: picked('diff')[0] || '', books: picked('book'),
+      meal: picked('meal'), difficulty: picked('diff')[0] || '', books: picked('book'), seasons: picked('season'),
       fav: !!r?.fav, rating: r?.rating || 0, archived: !!r?.archived,
       checks: (r && JSON.stringify(r.ingredients) === JSON.stringify(newIng) && JSON.stringify(r.steps) === JSON.stringify(newSteps)) ? r.checks : { ing: [], step: [] },
     };
@@ -630,7 +707,7 @@ async function saveImage(r){
   const hfont = v('--hfont').replace(/['"]/g, '') || 'Fredoka';
   try { await Promise.all([document.fonts.load(`700 60px "${hfont}"`), document.fonts.load('500 30px Fredoka'), document.fonts.load('600 30px Fredoka')]); } catch {}
   let img = null;
-  if (r.cover) { img = new Image(); img.src = r.cover; try { await img.decode(); } catch { img = null; } }
+  if (r.cover) { img = new Image(); if (!r.cover.startsWith('data:')) img.crossOrigin = 'anonymous'; img.src = r.cover; try { await img.decode(); } catch { img = null; } }
 
   const W = 1080, P = 64, IW = W - P * 2;
   const c = document.createElement('canvas'), x = c.getContext('2d');
@@ -744,8 +821,14 @@ async function importAll(input){
 }
 
 // ---------- router ----------
+let pendingImport = null;
 function route(){
-  const h = location.hash || '#/';
+  let h = location.hash || '#/';
+  if (h.startsWith('#/import/')) {
+    try { pendingImport = JSON.parse(decodeURIComponent(h.slice(9))); } catch { pendingImport = null; }
+    history.replaceState(null, '', '#/new');
+    h = '#/new';
+  }
   const [, view, id] = h.split('/');
   if (view !== 'r' && cooking) setCooking(false);
   window.scrollTo(0, 0);
