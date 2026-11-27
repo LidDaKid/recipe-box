@@ -157,6 +157,115 @@ ginger,ground ginger,fresh ginger|80,1.8,18,0.8,2,1.7,13|96|
 nutmeg|525,6,49,36,21,3,16|112|
 red pepper flakes,crushed red pepper,cayenne,cayenne pepper|318,12,57,17,27,10,30|85|
 gelatin|335,86,0,0.1,0,0,196|150|
+chia seeds,chia,chia seed|486,16.5,42,30.7,34.4,0,16|192|
+flaxseed,flax seeds,flax seed,ground flaxseed,flax meal,flaxseed meal|534,18.3,29,42,27.3,1.6,30|130|
+hemp seeds,hemp hearts|553,31.6,8.7,48.8,4,1.5,5|160|
+pumpkin seeds,pepitas|559,30,10.7,49,6,1.4,7|129|
+sunflower seeds|584,20.8,20,51.5,8.6,2.6,9|140|
+poppy seeds|525,18,28,42,19.5,3,26|140|
+cashews|553,18,30,44,3.3,5.9,12|137|
+pistachios|560,20,27.5,45,10.6,7.7,1|123|
+hazelnuts|628,15,16.7,61,9.7,4.3,0|135|
+macadamia nuts,macadamia|718,7.9,13.8,75.8,8.6,4.6,5|134|
+almond butter|614,21,19,56,10.3,4.4,7|256|
+protein powder,whey protein,whey|380,78,8,5,0,4,300|100|30
+granola|471,10,64,20,7,24,20|122|
+cottage cheese|98,11,3.4,4.3,0,2.7,364|226|
+goat cheese|364,22,2.5,30,0,2.5,515|150|
+swiss cheese,swiss|380,27,1.4,30,0,0.3,192|108|28
+provolone|351,25.6,2.1,26.6,0,0.6,876|132|28
+brie|334,20.8,0.5,27.7,0,0.5,629|144|
+blue cheese|353,21.4,2.3,28.7,0,0.5,1146|135|
+mascarpone|429,4.6,4.6,44,0,3,40|240|
+whipped cream,cool whip,whipped topping|257,3.2,12.5,22,0,8,40|60|
+ice cream,vanilla ice cream|207,3.5,24,11,0.7,21,80|132|
+chocolate syrup|279,2.1,65,1.1,2.6,50,72|300|
+caramel,caramel sauce|382,4.6,77,8,0,65,245|300|
+white chocolate,white chocolate chips|539,5.9,59,32,0.2,59,90|170|
+frosting|400,0,64,16,0,58,180|240|
+oreos,oreo,oreo cookies|480,5,69,20,3,38,370||11
+cake mix,boxed cake mix|420,4,78,9,1,45,650||432
+brownie mix|430,4.5,76,12,2.5,55,330||520
+pancake mix,bisquick|380,8,72,6,2,10,1200|120|
+oat flour|404,15,66,9,6.5,1,19|92|
+coconut flour|443,17,60,13,39,20,250|112|
+rice flour|366,6,80,1.4,2.4,0.1,0|158|
+cream of tartar|258,0,61.5,0,0.2,0,52|240|
+agave,agave nectar|310,0.1,76,0.5,0.2,68,4|336|
+coconut sugar|375,1,92,0.5,0,80,40|150|
+food coloring,food colouring,gel food coloring|0,0,0,0,0,0,0|240|
+coffee,brewed coffee,espresso,cold brew|2,0.3,0,0,0,0,2|237|
+tea,black tea,green tea|1,0,0.3,0,0,0,3|237|
+matcha,matcha powder|324,30,39,5,38,0,6|120|
+wine,white wine,red wine|83,0.1,2.6,0,0,0.6,5|236|
+soda,cola,sprite|37,0,9.6,0,0,9,4|248|
+sparkling water,club soda,seltzer|0,0,0,0,0,0,21|240|
+lemonade|40,0.1,10.4,0,0,9.9,4|248|
+apple juice|46,0.1,11.3,0.1,0.2,9.6,4|248|
+coconut water|19,0.7,3.7,0.2,1.1,2.6,105|240|
+coconut cream|330,3.6,6.7,34.7,2.2,0,4|240|
+mango,mangoes|60,0.8,15,0.4,1.6,13.7,1|165|336
+pineapple|50,0.5,13,0.1,1.4,10,1|165|
+peach,peaches|39,0.9,9.5,0.3,1.5,8.4,0|154|150
+pear,pears|57,0.4,15,0.1,3.1,9.8,1|140|178
+grapes|69,0.7,18,0.2,0.9,15.5,2|151|5
+cherries,cherry|63,1.1,16,0.2,2.1,12.8,0|154|8
+blackberries|43,1.4,9.6,0.5,5.3,4.9,1|144|
+berries,mixed berries,frozen berries|50,0.7,12,0.3,3,8,1|145|
+cranberries,fresh cranberries|46,0.5,12,0.1,3.6,4,2|100|
+dried cranberries,craisins|308,0.2,82,1.4,5.3,65,5|120|
+dates,medjool dates|277,1.8,75,0.2,6.7,66,1|147|24
+kiwi|61,1.1,14.7,0.5,3,9,3|180|69
+watermelon|30,0.6,7.6,0.2,0.4,6.2,1|152|
+pumpkin puree,pumpkin,canned pumpkin|34,1.1,8,0.3,2.9,3.3,5|245|425
+applesauce,apple sauce|42,0.2,11,0.1,1.1,9.4,2|244|
+eggplant|25,1,5.9,0.2,3,3.5,2|82|458
+asparagus|20,2.2,3.9,0.1,2.1,1.9,2|134|16
+brussels sprouts|43,3.4,9,0.3,3.8,2.2,25|88|19
+butternut squash,squash|45,1,11.7,0.1,2,2.2,4|140|
+beets,beet|43,1.6,9.6,0.2,2.8,6.8,78|136|82
+edamame|121,11.9,8.9,5.2,5.2,2.2,6|155|
+olives,black olives,kalamata olives|115,0.8,6,10.7,3.2,0,735|134|4
+pickles,pickle|11,0.3,2.3,0.2,1.2,1.3,808|143|35
+kimchi|15,1.1,2.4,0.5,1.6,1.1,498|150|
+nori,seaweed|35,5.8,5.1,0.3,0.3,0.5,48||3
+radishes,radish|16,0.7,3.4,0.1,1.6,1.9,39|116|5
+arugula|25,2.6,3.7,0.7,1.6,2.1,27|20|
+lamb|282,16.6,0,23.4,0,0,59|225|
+ground pork|263,16.9,0,21.2,0,0,56|225|
+chorizo|455,24,1.9,38,0,0,1235|225|
+hot dogs,hot dog|290,10,4,26,0,1.5,1090||45
+deli turkey,deli meat,lunch meat|104,17,4,1.7,0,3,1015||28
+rotisserie chicken,cooked chicken,shredded chicken|190,27,0,8.3,0,0,300|140|
+tempeh|192,20,7.6,10.8,0,0,9|166|
+couscous|376,12.8,77,0.6,5,0,10|173|
+barley|354,12.5,73.5,2.3,17.3,0.8,12|200|
+bagel,bagels|257,10,50,1.7,2.2,5,445||105
+english muffin,english muffins|227,8.9,44,1.7,3.6,3.5,425||57
+hamburger buns,hot dog buns,buns,burger buns|279,9.5,50,4.3,2.1,6.6,480||52
+pita,pita bread|275,9.1,55.7,1.2,2.2,1.3,536||60
+naan|310,9,50,8,2,5,560||90
+pizza dough|250,8,48,3,2,1,500||450
+pie crust|470,5,52,27,1.5,4,500||200
+puff pastry|558,7.4,45.7,38.5,1.5,0.7,253||245
+crackers,saltines,ritz|421,9.5,71,8.6,3,1.5,1000||3
+potato chips,chips|536,7,53,35,4.4,0.3,525|28|
+tortilla chips|489,7,63,24,4.8,1,330|28|
+pretzels|380,10,80,2.6,3,2.8,1240|45|
+popcorn|387,13,78,4.5,15,0.9,8|8|
+ranch,ranch dressing|430,1.4,6,44,0,4.7,900|240|
+teriyaki sauce,teriyaki|89,5.9,15.6,0,0.1,14,3833|255|
+hoisin sauce,hoisin|220,3.3,44,3.4,2.8,27,1600|255|
+oyster sauce|51,1.4,11,0.3,0.3,0,2733|255|
+pesto|380,5,6,38,1.5,1,600|255|
+alfredo sauce,alfredo|180,3,4,17,0,1,600|250|
+hummus|166,7.9,14.3,9.6,6,0.3,379|246|
+guacamole|155,2,8.6,14,6,1,240|240|
+tahini|595,17,21,54,9.3,0.5,115|240|
+miso,miso paste|198,12,26,6,5.4,6.2,3728|275|
+turmeric|312,9.7,67,3.3,22.7,3.2,27|150|
+allspice,ground cloves,cardamom,pumpkin pie spice,apple pie spice,garam masala|290,6,70,8,25,5,80|100|
+curry powder|325,14,56,14,53,2.8,52|100|
 `;
 
 const FOODS = FOODS_RAW.trim().split('\n').map(line => {
@@ -222,9 +331,9 @@ function scaleLine(line, s){
 }
 
 // ---------- units ----------
-const UNIT_RE = /^\s*(fl\.?\s*oz|cups?|c\.|tablespoons?|tbsps?|tbs|tbl|teaspoons?|tsps?|grams?|g|kilograms?|kg|ounces?|oz|pounds?|lbs?|ml|milliliters?|millilitres?|liters?|litres?|l|pinch(?:es)?|dash(?:es)?|sticks?|cloves?|slices?|pieces?|cans?|jars?|quarts?|qt|pints?|pt|gallons?|heads?|bunch(?:es)?|handfuls?|packages?|pkgs?|T|t|c)(?![a-z])\.?/i;
+const UNIT_RE = /^\s*(fl\.?\s*oz|cups?|c\.|tablespoons?|tbsps?|tbs|tbl|teaspoons?|tsps?|grams?|g|kilograms?|kg|ounces?|oz|pounds?|lbs?|ml|milliliters?|millilitres?|liters?|litres?|l|pinch(?:es)?|dash(?:es)?|sticks?|cloves?|slices?|pieces?|cans?|jars?|box(?:es)?|scoops?|quarts?|qt|pints?|pt|gallons?|heads?|bunch(?:es)?|handfuls?|packages?|pkgs?|T|t|c)(?![a-z])\.?/i;
 const SIZE_RE = /^\s*(large|medium|small|whole|extra[- ]large|big)(?![a-z])/i;
-const VOL = { tsp: 4.93, tbsp: 14.79, cup: 240, floz: 29.57, ml: 1, l: 1000, qt: 946, pt: 473, gal: 3785, pinch: 0.31, dash: 0.62 };
+const VOL = { tsp: 5, tbsp: 15, cup: 240, floz: 30, ml: 1, l: 1000, qt: 946, pt: 473, gal: 3785, pinch: 0.31, dash: 0.62 };
 const WT = { g: 1, kg: 1000, oz: 28.35, lb: 453.6 };
 
 function unitKey(raw){
@@ -244,7 +353,8 @@ function unitKey(raw){
   if (/^pinch/.test(u)) return 'pinch';
   if (/^dash/.test(u)) return 'dash';
   if (/^sticks?$/.test(u)) return 'stick';
-  if (/^(cans?|jars?)$/.test(u)) return 'can';
+  if (/^(cans?|jars?|box(es)?)$/.test(u)) return 'can';
+  if (/^scoops?$/.test(u)) return 'each';
   if (/^(quarts?|qt)$/.test(u)) return 'qt';
   if (/^(pints?|pt)$/.test(u)) return 'pt';
   if (/^gallons?$/.test(u)) return 'gal';
@@ -271,24 +381,63 @@ function gramsFor(food, qty, unit){
 
 const NKEYS = ['calories', 'protein', 'carbs', 'fat', 'fiber', 'sugar', 'sodium'];
 
+// "2 tbsp chia seeds, divided" -> { qty: 2, unit: 'tbsp', unitText: 'tbsp', name: 'chia seeds' }
+function parseLine(line){
+  const q = parseQty(line);
+  if (!q) return { qty: null, unit: null, unitText: '', name: line.trim() };
+  let rest = q.rest, unit = null, unitText = '';
+  rest = rest.replace(/^\s*\([^)]*\)/, '');
+  rest = rest.replace(SIZE_RE, '');
+  const um = rest.match(UNIT_RE);
+  if (um) { unit = unitKey(um[1]); unitText = um[1]; rest = rest.slice(um[0].length); }
+  rest = rest.replace(/^\s*of\s+/i, '');
+  const name = rest.replace(/\([^)]*\)/g, ' ').split(',')[0].replace(/\s+/g, ' ').trim();
+  return { qty: q.b != null ? (q.a + q.b) / 2 : q.a, unit, unitText, name };
+}
+
+// what family a unit belongs to, and how big it is inside that family
+function unitAmount(unit){
+  if (VOL[unit]) return ['ml', VOL[unit]];
+  if (WT[unit]) return ['g', WT[unit]];
+  if (unit === 'stick') return ['g', 113];
+  if (unit === 'can') return ['can', 1];
+  if (!unit || unit === 'each') return ['each', 1];
+  return null;
+}
+
+// her own ingredients: { name, amount: "1 tbsp", n: {calories,...} } — nutrition is for that amount
+let CUSTOM_FOODS = [];
+function customMatch(text){
+  const t = ' ' + text.toLowerCase() + ' ';
+  return CUSTOM_FOODS
+    .map(c => ({ c, len: c.name.length, re: new RegExp('(^|[^a-z])' + c.name.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(e?s)?(?![a-z])') }))
+    .sort((a, b) => b.len - a.len)
+    .find(m => m.re.test(t))?.c || null;
+}
+function customMultiplier(c, qty, unit){
+  const p = parseLine(c.amount || '1');
+  const a = unitAmount(unit), b = unitAmount(p.unit);
+  if (!a || !b || a[0] !== b[0] || !p.qty) return null;
+  return (qty * a[1]) / (p.qty * b[1]);
+}
+
 function estimateNutrition(lines, servings){
   const sum = NKEYS.map(() => 0);
   const missed = [];
   for (const line of lines) {
     if (/:\s*$/.test(line) || /^#/.test(line)) continue;
-    const q = parseQty(line);
-    if (!q) { missed.push(line); continue; }
-    let rest = q.rest, unit = null;
-    rest = rest.replace(/^\s*\([^)]*\)/, '');
-    rest = rest.replace(SIZE_RE, '');
-    const um = rest.match(UNIT_RE);
-    if (um) { unit = unitKey(um[1]); rest = rest.slice(um[0].length); }
-    if (unit === 'unknown') { missed.push(line); continue; }
-    rest = rest.replace(/^\s*of\s+/i, '');
-    const food = matchFood(rest);
+    const p = parseLine(line);
+    if (p.qty == null || p.unit === 'unknown') { missed.push(line); continue; }
+    const custom = customMatch(p.name);
+    if (custom) {
+      const mult = customMultiplier(custom, p.qty, p.unit);
+      if (mult == null) { missed.push(line); continue; }
+      NKEYS.forEach((k, i) => { sum[i] += (parseFloat(custom.n?.[k]) || 0) * mult; });
+      continue;
+    }
+    const food = matchFood(p.name);
     if (!food) { missed.push(line); continue; }
-    const qty = q.b != null ? (q.a + q.b) / 2 : q.a;
-    const g = gramsFor(food, qty, unit);
+    const g = gramsFor(food, p.qty, p.unit);
     if (g == null) { missed.push(line); continue; }
     food.per100.forEach((v, i) => { sum[i] += v * g / 100; });
   }

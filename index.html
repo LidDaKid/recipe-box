@@ -90,11 +90,21 @@ body.cooking .box{width:28px;height:28px}
 .form input,.form textarea{background:var(--card);border:var(--bw) var(--bstyle) var(--line);border-radius:12px;padding:10px 14px;outline:none;color:var(--text)}
 .form input:focus,.form textarea:focus{border-color:var(--a1)}
 .form textarea{resize:vertical;min-height:140px;line-height:1.5}
-.row{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
+.row{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px}
+.row label{min-width:0}
+.row input{width:100%;min-width:0}
 .nhead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;color:var(--dim);font-weight:500}
 .nhead .sp{flex:1}
 .missed{font-size:14px;color:var(--dim);background:var(--card);border:var(--bw) dashed var(--line);border-radius:12px;padding:10px 14px}
 .missed b{color:var(--a2);font-weight:600}
+.missed li{margin:4px 0}
+.missed .pill{font-size:12px;padding:2px 10px;margin-left:6px}
+#myFoods[hidden]{display:none}
+.foodform{margin:8px 0 12px;padding:12px;border:var(--bw) var(--bstyle) var(--line);border-radius:12px;background:var(--field);display:grid;gap:10px}
+.ffrow{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
+.ffrow label{display:grid;gap:4px;font-size:13px;color:var(--dim);flex:1;min-width:90px}
+.ffrow input{background:var(--card);border:var(--bw) var(--bstyle) var(--line);border-radius:10px;padding:7px 10px;outline:none;color:var(--text);width:100%}
+.ffrow input:focus{border-color:var(--a1)}
 .missed ul{margin:6px 0 0;padding-left:18px}
 .coverpick{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
 .coverpick .cover{width:200px;border-radius:14px;font-size:40px;cursor:pointer}
@@ -301,6 +311,8 @@ const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 let books = [];
 try { books = JSON.parse(store.get('rb-books', '[]')) || []; } catch { books = []; }
 const saveBooks = () => store.set('rb-books', JSON.stringify(books));
+try { CUSTOM_FOODS = JSON.parse(store.get('rb-foods', '[]')) || []; } catch { CUSTOM_FOODS = []; }
+const saveFoods = () => store.set('rb-foods', JSON.stringify(CUSTOM_FOODS));
 function syncBooks(){ let changed = false; recipes.forEach(r => (r.books || []).forEach(b => { if (!books.includes(b)) { books.push(b); changed = true; } })); if (changed) saveBooks(); }
 let shelf = 'all';
 const F = { meal: null, diff: null, season: null, time: 0, has: '', without: '', sort: store.get('rb-sort', 'name'), open: false };
@@ -558,7 +570,8 @@ function formView(id){
       <div class="pickrow">Seasons<div class="grp">${SEASONS.map(sn => `<button type="button" class="pill ${(r?.seasons || []).includes(sn.id) ? 'on' : ''}" data-pick="season" data-v="${sn.id}">${esc(sn.name)}</button>`).join('')}</div></div>
       <label>Tags<input name="tags" placeholder="pasta, cozy" value="${esc((r?.tags || []).join(', '))}"></label>
       <label>Ingredients<textarea name="ingredients" placeholder="2 cups flour&#10;1 egg&#10;Sauce:&#10;1 cup milk">${esc((r?.ingredients || []).join('\n'))}</textarea></label>
-      <div class="nhead"><span>Nutrition per serving</span><span class="sp"></span><button type="button" class="btn small" id="estBtn">Estimate</button></div>
+      <div class="nhead"><span>Nutrition per serving</span><span class="sp"></span><button type="button" class="btn small" id="myFoodsBtn">My ingredients</button><button type="button" class="btn small" id="estBtn">Estimate</button></div>
+      <div id="myFoods" hidden></div>
       <div class="row">
         ${NUTRI.map(([k, label, u]) => `<label>${label}${u ? ` (${u})` : ''}<input name="n_${k}" value="${esc(n[k])}"></label>`).join('')}
       </div>
@@ -655,10 +668,53 @@ function formView(id){
     const box = document.getElementById('missed');
     const notes = [];
     if (!sv) notes.push('<b>No servings set, so this is the whole recipe</b>');
-    if (missed.length) notes.push(`<b>Not counted</b><ul>${missed.map(m => `<li>${esc(m)}</li>`).join('')}</ul>`);
+    if (missed.length) notes.push(`<b>Not counted</b><ul>${missed.map((m, i) => `<li data-i="${i}"><span>${esc(m)}</span> <button type="button" class="pill addfood">Add</button></li>`).join('')}</ul>`);
     box.innerHTML = notes.length ? `<div class="missed">${notes.join('<br>')}</div>` : '';
-    toast('Estimated');
+    box.querySelectorAll('.addfood').forEach(btn => btn.onclick = () => openAddFood(btn.closest('li'), missed[+btn.closest('li').dataset.i]));
+    if (!silentEstimate) toast('Estimated');
   };
+  let silentEstimate = false;
+  const reEstimate = () => { silentEstimate = true; document.getElementById('estBtn').click(); silentEstimate = false; };
+
+  function openAddFood(li, line){
+    if (li.querySelector('.foodform')) return;
+    const p = parseLine(line);
+    const amt = p.qty != null && p.unit !== 'unknown' ? `${fmtQty(p.qty)} ${p.unitText}`.trim() : '1';
+    const box = document.createElement('div');
+    box.className = 'foodform';
+    box.innerHTML = `
+      <div class="ffrow"><label>Ingredient<input class="ff-name" value="${esc(p.name)}"></label><label>Amount<input class="ff-amt" value="${esc(amt)}"></label></div>
+      <div class="ffrow">${NUTRI.map(([k, label, u]) => `<label>${label}${u ? ` (${u})` : ''}<input class="ff-n" data-k="${k}" inputmode="decimal"></label>`).join('')}</div>
+      <div class="ffrow"><button type="button" class="btn small ff-cancel">Cancel</button><button type="button" class="btn small pink ff-save">Save ingredient</button></div>`;
+    li.append(box);
+    box.querySelectorAll('input').forEach(inp => inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); box.querySelector('.ff-save').click(); } });
+    box.querySelector('.ff-n').focus();
+    box.querySelector('.ff-cancel').onclick = () => box.remove();
+    box.querySelector('.ff-save').onclick = () => {
+      const name = box.querySelector('.ff-name').value.trim().toLowerCase();
+      const amount = box.querySelector('.ff-amt').value.trim() || '1';
+      if (!name) return toast('Give it a name');
+      if (!parseLine(amount).qty) return toast('Amount needs a number, like 1 tbsp');
+      const nut = {}; box.querySelectorAll('.ff-n').forEach(i => { nut[i.dataset.k] = i.value.trim(); });
+      if (!nut.calories) return toast('Add the calories at least');
+      CUSTOM_FOODS = CUSTOM_FOODS.filter(c => c.name !== name).concat({ name, amount, n: nut });
+      saveFoods();
+      toast(`Saved ${name}`);
+      reEstimate(); renderMyFoods();
+    };
+  }
+  function renderMyFoods(){
+    const el = document.getElementById('myFoods');
+    el.innerHTML = `<div class="missed"><b>My ingredients</b>${CUSTOM_FOODS.length
+      ? `<ul>${CUSTOM_FOODS.map((c, i) => `<li><span>${esc(c.name)} · ${esc(c.amount)} · ${esc(c.n.calories)} cal</span> <button type="button" class="pill delfood" data-i="${i}">Delete</button></li>`).join('')}</ul>`
+      : '<div>None yet</div>'}</div>`;
+    el.querySelectorAll('.delfood').forEach(b => b.onclick = () => {
+      const c = CUSTOM_FOODS[+b.dataset.i];
+      if (!confirm(`Delete ${c.name}?`)) return;
+      CUSTOM_FOODS.splice(+b.dataset.i, 1); saveFoods(); renderMyFoods();
+    });
+  }
+  document.getElementById('myFoodsBtn').onclick = () => { const el = document.getElementById('myFoods'); el.hidden = !el.hidden; if (!el.hidden) renderMyFoods(); };
   f.onsubmit = async e => {
     e.preventDefault();
     const fd = new FormData(f);
@@ -796,7 +852,7 @@ async function saveImage(r){
 
 // ---------- backup ----------
 function exportAll(){
-  const data = { recipes, themes: myThemes, books };
+  const data = { recipes, themes: myThemes, books, foods: CUSTOM_FOODS };
   const blob = new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
@@ -813,6 +869,7 @@ async function importAll(input){
     if (!Array.isArray(list)) throw 0;
     for (const r of list) if (r && r.id && r.name) await DB.put(r);
     if (data.themes) importThemes(data.themes);
+    if (Array.isArray(data.foods)) { data.foods.forEach(c => { if (c && c.name && !CUSTOM_FOODS.some(x => x.name === c.name)) CUSTOM_FOODS.push(c); }); saveFoods(); }
     if (Array.isArray(data.books)) { data.books.forEach(b => { if (!books.includes(b)) books.push(b); }); saveBooks(); }
     recipes = await DB.all();
     toast(`Imported ${list.length}`);
