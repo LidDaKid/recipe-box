@@ -61,6 +61,9 @@ header h1{margin:0;font-family:var(--hfont),Fredoka;font-size:36px;font-weight:7
 .panel{background:var(--card);border:var(--bw) var(--bstyle) var(--line);border-radius:var(--radius);padding:16px 18px;margin-bottom:16px}
 .panel h3{margin:0 0 12px;font-family:var(--hfont),Fredoka;font-size:20px;display:flex;align-items:center;gap:10px}
 .panel h3 .count{font-family:Fredoka;font-size:14px;color:var(--dim);font-weight:400;margin-left:auto}
+.nmode{display:flex;gap:6px;font-family:Fredoka;font-weight:400}
+.nmode .pill{font-size:13px;padding:3px 10px}
+@media (max-width:560px){.panel h3:has(.nmode){flex-wrap:wrap}.nmode{width:100%}}
 .nutri{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px}
 .nutri div{background:var(--field);border-radius:12px;padding:10px;text-align:center}
 .nutri b{display:block;font-size:20px;color:var(--a2)}
@@ -235,6 +238,18 @@ let recipes = [];
 let activeTag = null;
 let query = '';
 let scale = 1, scaleFor = null;
+let nutriMode = 'serving';
+// value for one nutrient, either per serving or the whole batch at the current size
+function nutriVal(r, k){
+  const raw = parseFloat(r.nutrition?.[k]);
+  if (isNaN(raw)) return r.nutrition?.[k] ?? '';
+  const sv = servingsNum(r.servings);
+  const whole = !sv || nutriMode === 'whole';
+  if (!whole) return r.nutrition[k];
+  const v = raw * (sv || 1) * scale;
+  return (k === 'calories' || k === 'sodium' || v >= 10) ? String(Math.round(v)) : String(Math.round(v * 10) / 10);
+}
+const nutriLabel = r => (!servingsNum(r.servings) || nutriMode === 'whole') ? (scale === 1 ? 'whole recipe' : `whole recipe at ${SIZES.find(s => Math.abs(s[0] - scale) < 1e-6)?.[1] || scale + 'x'}`) : 'per serving';
 const $app = document.getElementById('app');
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -457,7 +472,7 @@ function detailView(id){
     </div>
     <div class="sizes"><span class="lbl2">Size</span>${SIZES.map(([v, l]) => `<button class="btn ${Math.abs(v - scale) < 1e-6 ? 'on' : ''}" data-s="${v}">${l}</button>`).join('')}</div>
     ${(() => { const t = [...(r.meal || []).map(cap), ...(r.difficulty ? [cap(r.difficulty)] : []), ...(r.tags || [])]; return t.length ? `<div class="tags">${t.map(x => `<span class="tag">${esc(x)}</span>`).join('')}</div>` : ''; })()}
-    ${nutri.length ? `<div class="panel"><h3>Nutrition<span class="count">per serving</span></h3><div class="nutri">${nutri.map(([k, label, u]) => `<div><b>${esc(r.nutrition[k])}${u}</b><span>${label}</span></div>`).join('')}</div></div>` : ''}
+    ${nutri.length ? `<div class="panel"><h3>Nutrition<span class="count">${nutriLabel(r)}</span>${servingsNum(r.servings) ? `<span class="nmode"><button class="pill ${nutriMode === 'serving' ? 'on' : ''}" data-nm="serving">Per serving</button><button class="pill ${nutriMode === 'whole' ? 'on' : ''}" data-nm="whole">Whole recipe</button></span>` : ''}</h3><div class="nutri">${nutri.map(([k, label, u]) => `<div><b>${esc(nutriVal(r, k))}${u}</b><span>${label}</span></div>`).join('')}</div></div>` : ''}
     <div class="cols">
       <div class="panel"><h3>Ingredients<span class="count" id="c-ing">${countOf(ing, 'ing', r)}</span></h3>${ing.length ? checkList(ing, 'ing', r, false) : '<div class="meta">—</div>'}</div>
       <div class="panel"><h3>Steps<span class="count" id="c-step">${countOf(steps, 'step', r)}</span></h3>${steps.length ? checkList(steps, 'step', r, true) : '<div class="meta">—</div>'}</div>
@@ -476,6 +491,7 @@ function detailView(id){
   document.getElementById('favBtn').onclick = () => { r.fav = !r.fav; saveAndRedraw(); };
   document.getElementById('archBtn').onclick = () => { r.archived = !r.archived; toast(r.archived ? 'Archived' : 'Back in your recipes'); saveAndRedraw(); };
   document.getElementById('imgBtn').onclick = () => saveImage(r);
+  $app.querySelectorAll('.pill[data-nm]').forEach(b => b.onclick = () => { nutriMode = b.dataset.nm; detailView(id); });
   $app.querySelectorAll('.rate button').forEach(b => b.onclick = () => { const n = +b.dataset.rate; r.rating = r.rating === n ? 0 : n; saveAndRedraw(); });
   $app.querySelectorAll('.pill[data-book]').forEach(b => b.onclick = () => {
     const set = new Set(r.books || []); const k = b.dataset.book;
@@ -646,10 +662,12 @@ async function saveImage(r){
     if (r.rating) { if (draw) { x.font = '500 34px Fredoka'; x.fillStyle = C.a2; x.fillText(stars(r.rating), P, y + 32); } y += 50; }
     const nut = NUTRI.filter(([k]) => r.nutrition?.[k]);
     if (nut.length) {
-      y += 12; const bw = Math.min(200, (IW - (nut.length - 1) * 12) / nut.length);
+      y += 8;
+      if (draw) { x.font = '500 22px Fredoka'; x.fillStyle = C.dim; x.fillText('Nutrition, ' + nutriLabel(r), P, y + 22); }
+      y += 36; const bw = Math.min(200, (IW - (nut.length - 1) * 12) / nut.length);
       if (draw) nut.forEach(([k, label, u], i) => {
         const X = P + i * (bw + 12); x.fillStyle = C.card; rr(X, y, bw, 96, 18); x.fill();
-        x.textAlign = 'center'; x.font = '600 30px Fredoka'; x.fillStyle = C.a2; x.fillText(r.nutrition[k] + u, X + bw / 2, y + 44);
+        x.textAlign = 'center'; x.font = '600 30px Fredoka'; x.fillStyle = C.a2; x.fillText(nutriVal(r, k) + u, X + bw / 2, y + 44);
         x.font = '500 20px Fredoka'; x.fillStyle = C.dim; x.fillText(label, X + bw / 2, y + 76); x.textAlign = 'left';
       });
       y += 120;
